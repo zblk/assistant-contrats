@@ -1,0 +1,192 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from core.documents import excerpt_in_text, excerpt_spans, load_document, split_into_clauses  # noqa: E402
+from core.extraction import normalize_extraction  # noqa: E402
+from core.legal_sources import (JudilibreClient, LegifranceClient, PisteClient,  # noqa: E402
+                                format_decision, strip_html)
+from core.llm import LLMError, parse_json  # noqa: E402
+from core.qa import answer_question, check_citations  # noqa: E402
+from core.retrieval import BM25Index  # noqa: E402
+
+SAMPLE = ROOT / "data" / "contrat_exemple.txt"
+
+
+@pytest.fixture(scope="module")
+def chunks():
+    return split_into_clauses(load_document(SAMPLE.name, SAMPLE.read_bytes()))
+
+
+# ------------------------------------------------------------ documents
+
+def test_split_finds_all_articles(chunks):
+    titles = [c.title for c in chunks]
+    assert sum(t.startswith("Article") for t in titles) == 17
+    assert titles[0] == "En-tête et parties"
+    assert [c.id for c in chunks] == [f"C{i}" for i in range(1, len(chunks) + 1)]
+
+
+def test_split_without_structure_uses_windows():
+    text = "\n".join(f"Paragraphe numéro {i} " + "texte " * 60 for i in range(20))
+    out = split_into_clauses(text, max_chunk_chars=1000)
+    assert len(out) > 3 and out[0].title == "Passage 1"
+
+
+def test_excerpt_verification(chunks):
+    full = "\n".join(c.text for c in chunks)
+    assert excerpt_in_text("Ces pénalités ont un caractère forfaitaire et libératoire", full)
+    assert excerpt_in_text("ces penalites ont un caractere  forfaitaire", full)  # casse/accents
+    assert not excerpt_in_text("Le Prestataire garantit une disponibilité de 100 %", full)
+    assert not excerpt_in_text("", full)
+
+
+def test_excerpt_tolerance(chunks):
+    full = "\n".join(c.text for c in chunks)
+    assert excerpt_in_text("sans que la hausse annuelle puisse excéder 3%", full)           # « 3 % » / « 3% »
+    assert excerpt_in_text("ces pénalités ont un caractère « forfaitaire » et libératoire", full)  # guillemets
+    assert excerpt_in_text("payable trimestriellement et d’avance […] sans que la hausse annuelle puisse "
+                           "excéder 3 %", full)                                              # deux passages
+    assert not excerpt_in_text("payable trimestriellement et d'avance [...] hausse plafonnée à 10 %", full)
+    text = next(c.text for c in chunks if c.title.startswith("Article 6"))
+    (start, end), = excerpt_spans("hausse annuelle puisse excéder 3%", text)
+    assert text[start:end] == "hausse annuelle puisse excéder 3 %"
+
+
+# ------------------------------------------------------------ recherche
+
+@pytest.mark.parametrize("question,expected", [
+    ("Les pénalités de disponibilité sont-elles libératoires ?", "Article 7"),
+    ("Quel est le plafond de responsabilité ?", "Article 8"),
+    ("Comment résilier pour convenance ?", "Article 13"),
+    ("tacite reconduction et préavis", "Article 3"),
+    ("embauche d'un salarié du prestataire", "Article 15"),
+])
+def test_bm25_top_hit(chunks, question, expected):
+    top, _ = BM25Index(chunks).search(question, k=1)[0]
+    assert top.title.startswith(expected)
+
+
+# ------------------------------------------------------------ LLM / JSON
+
+def test_parse_json_variants():
+    assert parse_json('```json\n{"a": 1}\n```') == {"a": 1}
+    assert parse_json('Voici : {"a": [1, 2]} fin') == {"a": [1, 2]}
+    with pytest.raises(LLMError):
+        parse_json("pas de json")
+
+
+def test_demo_extraction_excerpts_all_verified(chunks):
+    demo = json.loads((ROOT / "data" / "demo_extraction.json").read_text(encoding="utf-8"))
+    out = normalize_extraction(demo, chunks)
+    bad = [i.get("extrait") for i in out["obligations"] + out["clauses_cles"] if not i["extrait_verifie"]]
+    assert bad == [], bad
+    assert out["avertissements"] == []
+
+
+def test_normalize_flags_invented_excerpt(chunks):
+    data = {"obligations": [{"debiteur": "Client", "obligation": "x", "source": "C99",
+                             "extrait": "texte totalement inventé par le modèle"}]}
+    out = normalize_extraction(data, chunks)
+    assert out["obligations"][0]["extrait_verifie"] is False
+    assert out["obligations"][0]["source"] is None
+    assert out["avertissements"]
+
+
+# ------------------------------------------------------------ citations
+
+def test_check_citations_removes_unknown():
+    text, warnings = check_citations("Selon [C9] et [L1][J4], voir aussi [C9, L7] et [note].", {"C9", "L1"})
+    assert "[J4]" not in text and "[L7]" not in text
+    assert "[C9]" in text and "[L1]" in text and "[note]" in text
+    assert "J4" in warnings[0] and "L7" in warnings[0]
+
+
+# ------------------------------------------------------------ API publiques (simulées)
+
+class FakeResponse:
+    def __init__(self, payload, status=200):
+        self._payload, self.status_code, self.text = payload, status, json.dumps(payload)
+
+    def json(self):
+        return self._payload
+
+
+class FakeSession:
+    """Simule PISTE : jeton OAuth, recherche Légifrance, getArticle, Judilibre."""
+
+    def __init__(self):
+        self.calls = []
+
+    def post(self, url, data=None, timeout=None, **kw):
+        self.calls.append(("POST", url))
+        return FakeResponse({"access_token": "tok", "expires_in": 3600})
+
+    def request(self, method, url, headers=None, timeout=None, json=None, params=None):
+        self.calls.append((method, url))
+        assert headers["Authorization"] == "Bearer tok"
+        if url.endswith("/search") and method == "POST":
+            num = json["recherche"]["champs"][0]["criteres"][0]["valeur"]
+            if num != "1231-5":
+                return FakeResponse({"results": []})
+            return FakeResponse({"results": [{"sections": [{"extracts": [
+                {"id": "LEGIARTI000032042000", "num": "1231-5", "values": []}]}]}]})
+        if url.endswith("/consult/getArticle"):
+            return FakeResponse({"article": {"num": "1231-5", "etat": "VIGUEUR",
+                                             "texteHtml": "<p>Lorsque le contrat stipule…</p>"}})
+        if url.endswith("/judilibre/v1.0/search"):
+            return FakeResponse({"results": [{
+                "id": "abc123", "chamber": "comm", "decision_date": "2020-03-04",
+                "number": "18-00.000", "summary": "<em>Clause</em> pénale manifestement excessive.",
+                "highlights": {"text": ["la <em>clause pénale</em> peut être modérée"]}}]})
+        return FakeResponse({}, 404)
+
+
+def test_legifrance_and_judilibre_parsing():
+    piste = PisteClient("id", "secret", "sandbox", session=FakeSession())
+    lf = LegifranceClient(piste)
+    art = lf.find_article("Code civil", "1231-5")
+    assert art.reference == "Article 1231-5 du Code civil"
+    assert art.url.endswith("LEGIARTI000032042000")
+    assert art.text == "Lorsque le contrat stipule…"
+    assert lf.find_article("Code civil", "9999") is None          # article inventé -> écarté
+    assert lf.find_article("Code imaginaire", "1") is None        # code non autorisé
+
+    decisions = JudilibreClient(piste).search("clause pénale modération")
+    assert decisions[0].reference == "Cass. com., 04/03/2020, n° 18-00.000"
+    assert decisions[0].url == "https://www.courdecassation.fr/decision/abc123"
+
+
+def test_format_decision_tolerates_missing_fields():
+    d = format_decision({"id": "x"})
+    assert d.reference.startswith("Cass.")
+    assert strip_html("<p>a &amp; b</p>") == "a & b"
+
+
+class FakeLLM:
+    def __init__(self):
+        self.calls = 0
+
+    def chat_json(self, messages, **kw):
+        return {"articles": [{"code": "Code civil", "num": "1231-5"}, {"code": "Code civil", "num": "9999"}],
+                "requete_jurisprudence": "clause pénale modération", "question_juridique": True}
+
+    def chat(self, messages, **kw):
+        context = messages[-1]["content"]
+        assert "[L1]" in context and "[J1]" in context
+        return "**Réponse courte** La clause est une clause pénale [C9][L1], modérable [J1]. Voir [L2]."
+
+
+def test_answer_pipeline_end_to_end(chunks):
+    piste = PisteClient("id", "secret", "sandbox", session=FakeSession())
+    ans = answer_question("Les pénalités de disponibilité peuvent-elles être réduites ?", chunks,
+                          BM25Index(chunks), FakeLLM(), LegifranceClient(piste), JudilibreClient(piste))
+    assert {s.id for s in ans.sources} == {"C9", "L1", "J1"}
+    assert any("9999" in s for s in ans.steps)                 # article inventé signalé et écarté
+    assert any("L2" in w for w in ans.warnings)                 # citation inexistante détectée
+    assert "[L2]" not in ans.text

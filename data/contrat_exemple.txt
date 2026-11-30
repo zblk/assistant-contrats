@@ -1,0 +1,118 @@
+CONTRAT DE PRESTATION DE SERVICES ET D'ABONNEMENT À UNE SOLUTION LOGICIELLE EN MODE SAAS
+
+(Document fictif rédigé à des fins de démonstration. Les sociétés et les personnes citées n'existent pas.)
+
+ENTRE LES SOUSSIGNÉS :
+
+ALPHA LOGICIELS, société par actions simplifiée au capital de 150 000 euros, dont le siège social est situé 12 rue des Exemples, 69003 Lyon, immatriculée au registre du commerce et des sociétés de Lyon sous le numéro 000 000 001, représentée par Madame Claire Martin, en sa qualité de Présidente, dûment habilitée,
+ci-après dénommée « le Prestataire »,
+
+ET
+
+BÊTA DISTRIBUTION, société anonyme au capital de 2 000 000 euros, dont le siège social est situé 45 avenue du Modèle, 75008 Paris, immatriculée au registre du commerce et des sociétés de Paris sous le numéro 000 000 002, représentée par Monsieur Paul Durand, en sa qualité de Directeur général, dûment habilité,
+ci-après dénommée « le Client »,
+
+ci-après dénommées ensemble « les Parties » et individuellement « une Partie ».
+
+PRÉAMBULE
+
+Le Prestataire édite une solution logicielle de gestion du cycle de vie des contrats, accessible à distance en mode SaaS et dénommée « ContratFlow ». Le Client souhaite disposer de cette solution pour centraliser et suivre les contrats de sa direction juridique. Après avoir reçu du Prestataire une présentation de la solution et une proposition commerciale, le Client a décidé de conclure le présent contrat.
+
+Article 1 – Objet
+
+Le présent contrat a pour objet de définir les conditions dans lesquelles le Prestataire met à la disposition du Client la solution ContratFlow, ainsi que les prestations associées de paramétrage, de maintenance, de support et d'hébergement des données.
+
+Article 2 – Documents contractuels
+
+Le contrat est constitué, par ordre de priorité décroissant, des documents suivants : le présent contrat, l'annexe 1 (description des services), l'annexe 2 (niveaux de service) et l'annexe 3 (accord relatif au traitement des données personnelles). En cas de contradiction entre ces documents, le document de rang supérieur prévaut.
+
+Article 3 – Durée
+
+Le contrat entre en vigueur le 1er janvier 2027 pour une durée initiale de trente-six (36) mois. À l'issue de cette période, il est renouvelé par tacite reconduction pour des périodes successives de douze (12) mois, sauf dénonciation par l'une des Parties notifiée par lettre recommandée avec accusé de réception au moins trois (3) mois avant l'échéance de la période en cours.
+
+Article 4 – Obligations du Prestataire
+
+4.1 Le Prestataire s'engage à fournir au Client un accès à la solution vingt-quatre heures sur vingt-quatre et sept jours sur sept, sous réserve des opérations de maintenance programmées notifiées au Client au moins quarante-huit (48) heures à l'avance.
+
+4.2 Le Prestataire garantit un taux de disponibilité mensuel de la solution d'au moins 99,5 %, mesuré selon les modalités de l'annexe 2. Il s'agit d'une obligation de résultat.
+
+4.3 Le Prestataire assure la maintenance corrective et évolutive de la solution, ainsi qu'un support accessible les jours ouvrés de 9 heures à 18 heures.
+
+4.4 Le Prestataire procède à une sauvegarde quotidienne des données du Client et s'engage à héberger ces données exclusivement sur le territoire de l'Union européenne.
+
+4.5 Le Prestataire est tenu d'une obligation de conseil et de mise en garde à l'égard du Client quant à l'adéquation de la solution aux besoins exprimés par celui-ci.
+
+Article 5 – Obligations du Client
+
+5.1 Le Client s'engage à payer le prix dans les conditions prévues à l'article 6.
+
+5.2 Le Client s'engage à utiliser la solution conformément à sa documentation et à ne pas communiquer ses identifiants à des tiers.
+
+5.3 Le Client désigne un interlocuteur unique chargé du suivi du contrat et s'engage à fournir au Prestataire, en temps utile, toutes les informations nécessaires à la bonne exécution des prestations.
+
+Article 6 – Prix et modalités de paiement
+
+6.1 En contrepartie de l'accès à la solution, le Client verse au Prestataire une redevance annuelle de quarante-huit mille (48 000) euros hors taxes, payable trimestriellement et d'avance. Les prestations de mise en place font l'objet d'un forfait unique de douze mille (12 000) euros hors taxes, facturé à la signature.
+
+6.2 Les factures sont payables à trente (30) jours à compter de leur date d'émission, par virement bancaire.
+
+6.3 La redevance est révisée chaque année à la date anniversaire du contrat en fonction de l'évolution de l'indice Syntec, sans que la hausse annuelle puisse excéder 3 %.
+
+6.4 Tout retard de paiement entraîne de plein droit l'application de pénalités de retard égales à trois fois le taux d'intérêt légal, ainsi que d'une indemnité forfaitaire pour frais de recouvrement de quarante (40) euros, conformément à l'article L. 441-10 du Code de commerce.
+
+Article 7 – Niveaux de service et pénalités
+
+7.1 Si le taux de disponibilité mensuel est inférieur à 99,5 %, le Prestataire est redevable envers le Client de pénalités égales à 5 % de la redevance mensuelle par tranche de 0,5 % d'indisponibilité en deçà de ce seuil, dans la limite de 30 % de la redevance mensuelle.
+
+7.2 Ces pénalités ont un caractère forfaitaire et libératoire. Elles constituent la seule réparation due par le Prestataire au titre du non-respect des niveaux de service.
+
+Article 8 – Responsabilité
+
+8.1 Le Prestataire n'est responsable que des dommages directs subis par le Client du fait d'un manquement à ses obligations. Sont expressément exclus les dommages indirects, tels que la perte de chiffre d'affaires, la perte de clientèle ou l'atteinte à l'image.
+
+8.2 La responsabilité totale du Prestataire, toutes causes confondues, est plafonnée au montant des sommes effectivement payées par le Client au cours des douze (12) mois précédant le fait générateur du dommage.
+
+8.3 Les limitations prévues au présent article ne s'appliquent pas en cas de faute lourde ou dolosive du Prestataire, ni en cas de dommage corporel.
+
+Article 9 – Propriété intellectuelle
+
+Le Prestataire demeure seul titulaire des droits de propriété intellectuelle sur la solution. Il concède au Client, pour la durée du contrat, un droit d'utilisation personnel, non exclusif et non cessible de la solution. Les données saisies ou importées par le Client demeurent sa propriété exclusive.
+
+Article 10 – Données personnelles
+
+Pour les traitements de données personnelles réalisés pour le compte du Client, le Prestataire agit en qualité de sous-traitant au sens de l'article 28 du règlement (UE) 2016/679. Les Parties s'engagent à respecter les stipulations de l'annexe 3. Le Prestataire notifie au Client toute violation de données personnelles dans un délai maximal de quarante-huit (48) heures après en avoir pris connaissance.
+
+Article 11 – Confidentialité
+
+Chaque Partie s'engage à garder strictement confidentielles les informations de l'autre Partie dont elle a connaissance à l'occasion du contrat. Cette obligation s'applique pendant toute la durée du contrat et pendant cinq (5) ans après son terme.
+
+Article 12 – Force majeure
+
+Aucune Partie ne peut être tenue responsable d'un manquement à ses obligations résultant d'un cas de force majeure tel que défini à l'article 1218 du Code civil. L'exécution des obligations affectées est suspendue pendant la durée de l'événement. Si l'empêchement se prolonge au-delà de soixante (60) jours, chacune des Parties peut résilier le contrat de plein droit, par lettre recommandée avec accusé de réception, sans indemnité.
+
+Article 13 – Résiliation
+
+13.1 En cas de manquement grave de l'une des Parties à ses obligations, non réparé dans un délai de trente (30) jours à compter de la réception d'une mise en demeure adressée par lettre recommandée avec accusé de réception, l'autre Partie peut résilier le contrat de plein droit, sans préjudice des dommages et intérêts auxquels elle pourrait prétendre.
+
+13.2 Le Client peut résilier le contrat pour convenance, à tout moment, moyennant un préavis de six (6) mois et le versement au Prestataire d'une indemnité égale à 50 % des redevances restant dues jusqu'au terme de la période contractuelle en cours.
+
+Article 14 – Réversibilité
+
+À la fin du contrat, quelle qu'en soit la cause, le Prestataire restitue au Client l'ensemble de ses données dans un format standard et exploitable (CSV ou JSON) dans un délai de trente (30) jours. Toute assistance complémentaire demandée par le Client est facturée au tarif en vigueur.
+
+Article 15 – Non-sollicitation du personnel
+
+Le Client s'interdit de solliciter ou d'embaucher, directement ou indirectement, tout salarié du Prestataire ayant participé à l'exécution du contrat, pendant toute la durée du contrat et pendant douze (12) mois après son terme. En cas de manquement, le Client versera au Prestataire une indemnité égale à douze (12) mois de la dernière rémunération brute du salarié concerné.
+
+Article 16 – Sous-traitance et cession
+
+Le Prestataire peut sous-traiter tout ou partie des prestations, sous réserve d'en informer préalablement le Client par écrit. Aucune Partie ne peut céder le contrat sans l'accord préalable et écrit de l'autre Partie.
+
+Article 17 – Droit applicable et règlement des litiges
+
+Le contrat est soumis au droit français. En cas de litige, les Parties s'efforcent de trouver une solution amiable dans un délai de trente (30) jours. À défaut d'accord, le litige sera soumis à la compétence exclusive des tribunaux du ressort de la cour d'appel de Lyon.
+
+Fait à Lyon, le 15 décembre 2026, en deux exemplaires originaux.
+
+Pour le Prestataire : Claire Martin, Présidente
+Pour le Client : Paul Durand, Directeur général
