@@ -144,11 +144,16 @@ mark{background:#fff1b8;color:inherit;padding:0 2px;border-radius:3px}
   background:rgba(255,255,255,.7);border:1px solid rgba(31,36,48,.15)}
 .cite{position:relative;display:inline-block;color:#1f5eff;font-weight:600;cursor:pointer;
   background:rgba(31,94,255,.08);border-radius:4px;padding:0 3px;outline:none}
-.cite-pop{display:none;position:absolute;z-index:50;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+/* Bulle d'une source : dans le chat, elle s'ouvre sur toute la largeur de la fenêtre, juste au-dessus du champ
+   de saisie (la fenêtre du chat, avec son flou, sert de repère) : elle n'est jamais coupée par le défilement.
+   Elle reste affichée un instant quand la souris quitte la référence, le temps de l'atteindre. */
+.cite-pop{display:block;visibility:hidden;opacity:0;position:absolute;z-index:60;top:calc(100% + 6px);left:0;
   width:260px;background:#fff;border:1px solid #e4e6eb;border-radius:10px;box-shadow:0 12px 30px rgba(20,24,33,.18);
-  padding:10px 12px;font-weight:400;color:#1f2430;font-size:12px;line-height:1.45;text-align:left;white-space:normal}
-.cite-pop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
-.cite:hover .cite-pop,.cite:focus .cite-pop,.cite:focus-within .cite-pop{display:block}
+  padding:10px 12px;font-weight:400;color:#1f2430;font-size:12px;line-height:1.45;text-align:left;white-space:normal;
+  transition:opacity .15s ease,visibility 0s linear .45s}
+.st-key-chatpanel .cite-pop{position:fixed;top:auto;left:14px;right:14px;bottom:78px;width:auto;
+  max-height:min(320px,60%);overflow-y:auto}
+.cite:hover .cite-pop,.cite:focus .cite-pop,.cite:focus-within .cite-pop{visibility:visible;opacity:1;transition-delay:0s}
 .cite-pop b{display:block;font-size:13px;margin-bottom:2px}.cite-kind{display:block;color:#5b6270;margin-bottom:6px}
 .cite-txt{display:block;color:#3a4050;margin-bottom:8px;max-height:110px;overflow:hidden}
 .cite-full{max-height:200px;overflow-y:auto;white-space:pre-line;padding-right:4px}
