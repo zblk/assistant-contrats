@@ -12,11 +12,11 @@
      ▼                            ▼
 ┌──────────────┐          ┌──────────────────┐
 │ EXTRACTION   │          │ QUESTIONS        │
-│ Mistral, JSON│          │ 1. BM25 → clauses│
-│ + extraits   │          │ 2. Mistral       │──▶ propose articles + mots-clés
+│ IA, JSON     │          │ 1. BM25 → clauses│
+│ + extraits   │          │ 2. IA            │──▶ propose articles + mots-clés
 │   vérifiés   │          │ 3. Vérification  │──▶ Légifrance (textes en vigueur)
 └──────┬───────┘          │                  │──▶ Judilibre (Cour de cassation)
-       ▼                  │ 4. Mistral rédige│    avec les seules sources vérifiées
+       ▼                  │ 4. IA rédige     │    avec les seules sources vérifiées
  Tableaux + export        │ 5. Contrôle des  │
  Excel / JSON             │    citations     │
                           └────────┬─────────┘
@@ -28,18 +28,18 @@
 
 | Sujet | Choix | Pourquoi |
 |---|---|---|
-| Modèle d'IA | API Mistral (`mistral-small` par défaut) | Fournisseur européen, hébergement dans l'UE, offre gratuite, sortie JSON native. Le modèle se change dans l'interface. |
+| Modèle d'IA | API Gemini (Google) ou API Mistral, au choix selon la clé renseignée (Gemini en priorité) | Gemini : offre gratuite, adaptée au prototype. Mistral : fournisseur européen, hébergement dans l'UE, pour un usage réel. Les deux acceptent le même format de requête et renvoient du JSON natif : un seul client sert aux deux. Le modèle se règle dans l'interface ou dans les secrets. |
 | Appel au modèle | API REST directe, sans SDK | Aucune dépendance à une version de SDK. Les données envoyées sont explicites et auditables. |
 | Recherche dans le contrat | BM25 (plein texte) | Un contrat compte quelques dizaines de clauses : BM25 suffit et reste explicable. Pas de base vectorielle ni de coût d'embeddings. |
 | Sources juridiques | API officielles Légifrance et Judilibre (PISTE) | Sources de référence de l'État, gratuites, à jour. On évite de s'appuyer sur la « mémoire » du modèle. |
 | Fiabilité | Vérification en 4 points (extraits, articles, décisions, citations) | Le principal risque d'un LLM en droit est l'hallucination. Chaque référence affichée est rattachée à une source réelle. |
 | Données | Aucune persistance, aucune base | Le contrat reste en mémoire le temps de la session. Il n'y a rien à purger et rien à sécuriser au repos. |
 | Interface | Streamlit | Prototype rapide, déploiement gratuit, adapté à une démonstration métier. |
-| Qualité | 15 tests automatisés, API externes simulées | Les tests tournent sans clé ni réseau. On peut donc les brancher sur une intégration continue. |
+| Qualité | 16 tests automatisés, API externes simulées | Les tests tournent sans clé ni réseau. On peut donc les brancher sur une intégration continue. |
 
 ## Sécurité et conformité (prototype et cible)
 
-- **Prototype** : documents publics ou fictifs uniquement. Les clés API sont stockées dans les secrets, jamais dans le code.
+- **Prototype** : documents publics ou fictifs uniquement, car les offres gratuites d'IA (Gemini notamment) peuvent réutiliser les données envoyées, avec une relecture humaine possible. Les clés API sont stockées dans les secrets, jamais dans le code.
 - **Cible en production** :
   - **Hébergement et IA** : offre payante du fournisseur sans réutilisation des données, ou modèle auto-hébergé (Mistral en open-weights sur une infrastructure interne ou un cloud de confiance).
   - **Contrôle d'accès** : SSO (Entra ID / SAML) et gestion des droits par équipe.
