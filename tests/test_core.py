@@ -7,7 +7,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from core.documents import excerpt_in_text, excerpt_spans, load_document, split_into_clauses  # noqa: E402
+from core.documents import (excerpt_in_text, excerpt_spans, load_document, reflow_pdf_text,  # noqa: E402
+                            split_into_clauses, strip_page_artifacts)  # noqa: E402
 from core.extraction import normalize_extraction  # noqa: E402
 from core.legal_sources import (JudilibreClient, LegifranceClient, PisteClient,  # noqa: E402
                                 format_decision, strip_html)
@@ -57,6 +58,44 @@ def test_excerpt_tolerance(chunks):
     (start, end), = excerpt_spans("hausse annuelle puisse excéder 3%", text)
     assert text[start:end] == "hausse annuelle puisse excéder 3 %"
 
+
+
+def test_pdf_page_artifacts_removed():
+    bodies = [("Objet du contrat.", "Le Prestataire fournit la solution.", "Les annexes en font partie."),
+              ("Le prix est payable d'avance.", "Les factures sont dues à 30 jours.", "La révision est annuelle."),
+              ("Le contrat est soumis au droit français.", "Les Parties cherchent un accord.", "Fait à Lyon.")]
+    pages = [f"Contrat SaaS – Confidentiel\nParaphes : __ __\nPage {i}/3\nArticle {i} – Titre\n"
+             + "\n".join(body) + f"\n{i}.1 Sous-article." for i, body in enumerate(bodies, 1)]
+    cleaned = "\n".join(strip_page_artifacts(pages))
+    assert "Confidentiel" not in cleaned and "Paraphes" not in cleaned and "Page " not in cleaned
+    assert cleaned.count("Article") == 3 and "2.1 Sous-article." in cleaned
+    assert all(line in cleaned for body in bodies for line in body)
+
+
+def test_pdf_lines_reflowed_into_paragraphs():
+    full = "x" * 70  # longueur d'une ligne pleine
+    raw = (f"CONTRAT DE PRESTATION DE SERVICES ET D'ABONNEMENT À UNE SOLUTION\nLOGICIELLE EN MODE SAAS\n"
+           f"Article 7 – Pénalités\n7.1 Si le taux de disponibilité {full}\nest inférieur à 99,5 %, des pénalités sont dues.\n"
+           f"7.2 Ces pénalités ont un carac-\ntère forfaitaire {full}\net libératoire.\n"
+           f"Les Parties conviennent :\n- d'une alerte ;\n- d'un rapport.")
+    out = reflow_pdf_text(raw).split("\n")
+    assert out[0].startswith("CONTRAT DE PRESTATION") and out[0].endswith("EN MODE SAAS")
+    assert out[1] == "Article 7 – Pénalités"
+    assert out[2].startswith("7.1 Si le taux") and out[2].endswith("des pénalités sont dues.")
+    assert out[3].startswith("7.2 Ces pénalités ont un caractère forfaitaire") and out[3].endswith("et libératoire.")
+    assert out[4:] == ["Les Parties conviennent :", "- d'une alerte ;", "- d'un rapport."]
+
+
+def test_pdf_form_table_checkboxes_and_dots():
+    """Formulaire PDF rempli « par-dessus » : tableau champ | valeur, croix sur une case, pointillés."""
+    text = load_document("formulaire.pdf", (ROOT / "tests" / "fixtures" / "formulaire.pdf").read_bytes())
+    lines = text.split("\n")
+    assert "Nom du bailleur : MARTIN Sophie" in lines            # valeur écrite sur les pointillés
+    assert "Qualité : Personne physique ☒ SCI ☐" in lines        # la croix coche la bonne case
+    assert "Téléphone : …" in lines                              # champ resté vide
+    assert "Le présent bail porte sur le logement décrit ci-dessus et sur ses dépendances." in lines
+    assert [c.title for c in split_into_clauses(text)][:2] == ["I. IDENTIFICATION DES PARTIES",
+                                                               "Article 1 – Objet"]
 
 # ------------------------------------------------------------ recherche
 

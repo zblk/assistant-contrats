@@ -12,6 +12,7 @@ Prototype d'assistant IA qui analyse un contrat de droit français et en signale
 
   Chaque affirmation porte sa référence : au survol, une bulle montre la source et ouvre le site officiel.
 - **Une synthèse exportable.** Parties, durée, prix, préavis et obligations, en Excel ou en JSON.
+- **Des contrats PDF, Word ou texte**, y compris des contrats-formulaires (tableaux, cases à cocher, pointillés).
 
 > Projet personnel de démonstration. Utilisez uniquement des contrats publics ou fictifs. Cet outil aide à l'analyse et ne remplace pas l'avis d'un avocat.
 
@@ -27,6 +28,17 @@ Prototype d'assistant IA qui analyse un contrat de droit français et en signale
 La comparaison des extraits ignore les différences sans importance (casse, accents, guillemets, apostrophes, espaces, « 3 % » / « 3% ») et accepte une citation qui relie deux passages par des points de suspension, à condition que chaque passage figure bien dans le contrat.
 
 L'architecture et les choix techniques sont détaillés dans [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Formats de contrat acceptés
+
+| Format | Lecture |
+|---|---|
+| **PDF** (avec texte) | Le texte est lu d'après sa position sur la page. Les en-têtes, pieds de page et numéros de page répétés sont retirés, et les lignes coupées par la mise en page sont recollées en paragraphes. |
+| **PDF formulaire** | Chaque rangée de tableau devient « Champ : valeur ». Une croix posée sur une case ☐ la coche (☒), à côté de son libellé. Une valeur écrite sur des pointillés les remplace ; un champ vide apparaît comme « … ». |
+| **Word (.docx)** | Paragraphes et tableaux. |
+| **Texte (.txt)** | Tel quel. |
+
+Le contrat est ensuite découpé en passages d'après ses titres : « Article 7 – … », « 7. … », parties en chiffres romains (« II. DESCRIPTION DU LOGEMENT »), préambule, annexes.
 
 ## L'interface
 
@@ -119,10 +131,11 @@ Bon à savoir :
 python -m pytest -q
 ```
 
-Les 16 tests tournent sans clé ni réseau et couvrent :
+Les 19 tests tournent sans clé ni réseau et couvrent :
 - le découpage en clauses ;
 - la recherche ;
 - la vérification des extraits et sa tolérance (guillemets, espaces, « % », citations en plusieurs morceaux) ;
+- la lecture des PDF : en-têtes et numéros de page retirés, lignes recollées, et un formulaire de test (`tests/fixtures/formulaire.pdf`) avec tableau, case cochée et pointillés ;
 - le contrôle des citations ;
 - la lecture des réponses Légifrance et Judilibre, avec des API simulées ;
 - le circuit complet question → réponse.
@@ -131,19 +144,22 @@ Les 16 tests tournent sans clé ni réseau et couvrent :
 
 ```
 app.py                  Interface Streamlit (contrat, analyse en face, filtres, chat flottant)
-core/documents.py       Lecture PDF/DOCX/TXT, découpage en clauses, vérification et repérage des extraits
+core/documents.py       Lecture PDF (tableaux, cases, pointillés)/DOCX/TXT, découpage en clauses,
+                        vérification et repérage des extraits
 core/retrieval.py       Recherche des clauses pertinentes (BM25)
 core/llm.py             Client API IA (Gemini ou Mistral)
 core/extraction.py      Extraction structurée (parties, obligations, clauses, risques) selon le point de vue
 core/legal_sources.py   PISTE (OAuth), Légifrance, Judilibre
 core/qa.py              Questions-réponses avec sources vérifiées, générales ou sur une clause
 data/                   Contrat fictif d'exemple et analyse de démonstration (point de vue Client)
-tests/                  Tests automatisés
+tests/                  Tests automatisés (et un PDF de test dans tests/fixtures/)
 ```
 
 ## Limites connues
 
 - Pas d'OCR : les PDF scannés ne sont pas lus.
+- Dans un PDF, seules les cases à cocher écrites comme caractère (☐) sont reconnues, pas celles dessinées comme de simples carrés.
+- Les en-têtes et pieds de page sont repérés parce qu'ils se répètent : ceux d'un PDF d'une seule page restent dans le texte.
 - La jurisprudence est limitée à la Cour de cassation (Judilibre). Les cours d'appel n'apparaissent que si elles sont publiées dans Judilibre.
 - La recherche de jurisprudence se fait par mots-clés : pertinente, mais pas exhaustive.
 - Les contrats très longs (plus de 120 000 caractères) sont tronqués pour l'extraction.
