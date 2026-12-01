@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 from core.documents import (excerpt_in_text, excerpt_spans, load_document, reflow_pdf_text,  # noqa: E402
                             split_into_clauses, strip_page_artifacts)  # noqa: E402
+from core.export import SHEET_GENERAL, SHEET_RISKS, build_json, excel_bytes  # noqa: E402
 from core.extraction import normalize_extraction  # noqa: E402
 from core.legal_sources import (JudilibreClient, LegifranceClient, PisteClient,  # noqa: E402
                                 format_decision, strip_html)
@@ -136,6 +137,32 @@ def test_normalize_flags_invented_excerpt(chunks):
     assert out["obligations"][0]["source"] is None
     assert out["avertissements"]
 
+
+
+# ------------------------------------------------------------ exports
+
+def test_exports_general_info_then_risks_by_level(chunks):
+    import io as _io
+    from openpyxl import load_workbook
+    demo = json.loads((ROOT / "data" / "demo_extraction.json").read_text(encoding="utf-8"))
+    data = normalize_extraction(demo, chunks)
+
+    js = build_json(data, chunks, "Client", "contrat_exemple.txt")
+    assert list(js) == ["informations_generales", "analyse_des_risques"]
+    risks = js["analyse_des_risques"]
+    assert list(risks) == ["nombre_de_risques", "élevé", "moyen", "faible"]
+    assert risks["nombre_de_risques"] == {"élevé": 3, "moyen": 3, "faible": 4}
+    assert risks["élevé"][0]["clause_titre"].startswith("Article 7")          # ordre du contrat
+    assert "forfaitaire et libératoire" in risks["élevé"][0]["texte_de_la_clause"]
+
+    wb = load_workbook(_io.BytesIO(excel_bytes(data, chunks, "Client", "contrat_exemple.txt")))
+    assert wb.sheetnames == [SHEET_GENERAL, SHEET_RISKS]
+    general = [[c.value for c in row] for row in wb[SHEET_GENERAL].iter_rows()]
+    assert general[0] == ["Rubrique", "Élément", "Valeur"]
+    assert ["Contrat", "Point de vue de l'analyse", "Client"] in general
+    assert ["Durée", "Durée initiale", "36 mois"] in general
+    levels = [row[0].value for row in wb[SHEET_RISKS].iter_rows(min_row=2)]
+    assert levels == ["Élevé"] * 3 + ["Moyen"] * 3 + ["Faible"] * 4
 
 # ------------------------------------------------------------ citations
 

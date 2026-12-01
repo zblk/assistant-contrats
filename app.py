@@ -10,7 +10,6 @@ flottantes (boutons en bas à droite).
 from __future__ import annotations
 
 import html
-import io
 import re
 import json
 import os
@@ -20,6 +19,7 @@ import pandas as pd
 import streamlit as st
 
 from core.documents import excerpt_spans, load_document, normalize_text, split_into_clauses
+from core.export import excel_bytes, json_bytes
 from core.extraction import extract_key_information, normalize_extraction
 from core.legal_sources import JudilibreClient, LegalSourceError, LegifranceClient, PisteClient
 from core.llm import DEFAULT_MODEL, GEMINI_DEFAULT_MODEL, GEMINI_URL, LLMError, MistralClient
@@ -534,16 +534,11 @@ with st.container(key="contract_scroll"):
 
 # ------------------------------------------------------------------ exports
 
+# Deux parties dans le même ordre : informations générales, puis analyse des risques (élevé → faible)
 if data:
-    buffer = io.BytesIO()
-    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        pd.DataFrame(data["parties"]).to_excel(writer, sheet_name="Parties", index=False)
-        pd.DataFrame([o for o in data["obligations"] if isinstance(o, dict)]).to_excel(
-            writer, sheet_name="Obligations", index=False)
-        pd.DataFrame(data["clauses_cles"]).to_excel(writer, sheet_name="Clauses clés", index=False)
-    export_xlsx.download_button("⬇ Export Excel", buffer.getvalue(), f"analyse_contrat_{pov.lower()}.xlsx",
-                                width="stretch")
-    export_json.download_button("⬇ Export JSON", json.dumps(data, ensure_ascii=False, indent=2),
+    export_xlsx.download_button("⬇ Export Excel", excel_bytes(data, chunks, pov, ss["source"]),
+                                f"analyse_contrat_{pov.lower()}.xlsx", width="stretch")
+    export_json.download_button("⬇ Export JSON", json_bytes(data, chunks, pov, ss["source"]),
                                 f"analyse_contrat_{pov.lower()}.json", "application/json", width="stretch")
 else:
     export_xlsx.button("⬇ Export Excel", disabled=True, width="stretch", key="xlsx_off",

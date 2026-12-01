@@ -75,20 +75,47 @@ Bon à savoir :
 
 **Hugging Face Spaces** (alternative) : créez un Space de type Streamlit, importez les fichiers, puis ajoutez les clés dans **Settings → Variables and secrets**.
 
+## Serveur MCP (Claude Desktop)
+
+Le fichier `mcp_server.py` met les outils du projet (lecture du contrat, vérification des citations, Légifrance, Judilibre, analyse des risques) à la disposition d'un assistant IA compatible MCP. Il lit les mêmes clés que l'application (`.streamlit/secrets.toml` ou variables d'environnement). Python 3.10 ou plus est nécessaire.
+
+1. Installez les dépendances (le paquet `mcp` en fait partie) :
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+2. Repérez le chemin complet de votre Python : `which python` (par exemple `/opt/anaconda3/bin/python`).
+3. Dans Claude Desktop : **Settings → Developer → Edit Config**. Ajoutez le serveur dans le fichier `claude_desktop_config.json`, en adaptant les deux chemins :
+   ```json
+   {
+     "mcpServers": {
+       "assistant-contrats": {
+         "command": "/opt/anaconda3/bin/python",
+         "args": ["/chemin/vers/assistant-contrats/mcp_server.py"]
+       }
+     }
+   }
+   ```
+4. Quittez complètement Claude Desktop, puis relancez-le. Les cinq outils apparaissent dans le menu des outils de la conversation.
+5. Essayez : « Lis le contrat /chemin/vers/contrat.pdf et analyse ses risques pour le client, en vérifiant chaque article sur Légifrance. »
+
+Pour un serveur distant (connecteur personnalisé de Claude, par URL), lancez `python mcp_server.py --http` : le serveur écoute sur `http://127.0.0.1:8000/mcp`. Il faut alors l'héberger derrière une adresse publique en HTTPS, et protéger l'accès, car il utilise vos clés.
+
 ## Tests
 
 ```bash
 python -m pytest -q
 ```
 
-Les 19 tests tournent sans clé ni réseau et couvrent :
+Les 24 tests tournent sans clé ni réseau et couvrent :
 - le découpage en clauses ;
 - la recherche ;
 - la vérification des extraits et sa tolérance (guillemets, espaces, « % », citations en plusieurs morceaux) ;
 - la lecture des PDF : en-têtes et numéros de page retirés, lignes recollées, et un formulaire de test (`tests/fixtures/formulaire.pdf`) avec tableau, case cochée et pointillés ;
 - le contrôle des citations ;
 - la lecture des réponses Légifrance et Judilibre, avec des API simulées ;
-- le circuit complet question → réponse.
+- le circuit complet question → réponse ;
+- l'export Excel (deux onglets) et JSON : informations générales, puis risques du plus élevé au plus faible ;
+- le serveur MCP, appelé comme le ferait Claude : liste des outils, lecture, vérification des citations, articles et jurisprudence simulés, message clair si le fichier est introuvable.
 
 ## Structure du code
 
@@ -101,6 +128,8 @@ core/llm.py             Client API IA (Gemini ou Mistral)
 core/extraction.py      Extraction structurée (parties, obligations, clauses, risques) selon le point de vue
 core/legal_sources.py   PISTE (OAuth), Légifrance, Judilibre
 core/qa.py              Questions-réponses avec sources vérifiées, générales ou sur une clause
+core/export.py          Exports Excel (deux onglets) et JSON : informations générales, puis risques
+mcp_server.py           Serveur MCP : les outils du projet pour Claude et les autres assistants IA
 data/                   Contrat fictif d'exemple et analyse de démonstration (point de vue Client)
-tests/                  Tests automatisés (et un PDF de test dans tests/fixtures/)
+tests/                  Tests automatisés (cœur, serveur MCP) et un PDF de test dans tests/fixtures/
 ```

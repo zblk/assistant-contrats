@@ -31,12 +31,13 @@
 | Modèle d'IA | API Gemini (Google) ou API Mistral, au choix selon la clé renseignée (Gemini en priorité) | Gemini : offre gratuite, adaptée au prototype. Mistral : fournisseur européen, hébergement dans l'UE, pour un usage réel. Les deux acceptent le même format de requête et renvoient du JSON natif : un seul client sert aux deux. Le modèle se règle dans l'interface ou dans les secrets. |
 | Appel au modèle | API REST directe, sans SDK | Aucune dépendance à une version de SDK. Les données envoyées sont explicites et auditables. |
 | Lecture des PDF | pdfplumber, lecture d'après la position du texte | Les contrats réels sont souvent des formulaires : tableaux, cases à cocher, champs remplis par-dessus des pointillés. Lire chaque caractère avec sa position permet de garder « Champ : valeur » sur une ligne, de rattacher une croix à sa case et d'ignorer les pointillés recouverts, ce qu'une lecture dans l'ordre interne du fichier ne permet pas. |
+| Intégration aux assistants IA | Serveur MCP (SDK Python officiel) qui réutilise le cœur du projet | Le MCP est le standard ouvert qui relie les assistants IA à des outils. Exposer la lecture des contrats et la vérification des sources (Légifrance, Judilibre, citations) permet à Claude ou à un autre agent de s'en servir, avec les mêmes garde-fous que l'application, sans dupliquer le code. |
 | Recherche dans le contrat | BM25 (plein texte) | Un contrat compte quelques dizaines de clauses : BM25 suffit et reste explicable. Pas de base vectorielle ni de coût d'embeddings. |
 | Sources juridiques | API officielles Légifrance et Judilibre (PISTE) | Sources de référence de l'État, gratuites, à jour. On évite de s'appuyer sur la « mémoire » du modèle. |
 | Fiabilité | Vérification en 4 points (extraits, articles, décisions, citations) | Le principal risque d'un LLM en droit est l'hallucination. Chaque référence affichée est rattachée à une source réelle. |
 | Données | Aucune persistance, aucune base | Le contrat reste en mémoire le temps de la session. Il n'y a rien à purger et rien à sécuriser au repos. |
 | Interface | Streamlit | Prototype rapide, déploiement gratuit, adapté à une démonstration métier. |
-| Qualité | 19 tests automatisés, API externes simulées | Les tests tournent sans clé ni réseau. On peut donc les brancher sur une intégration continue. |
+| Qualité | 24 tests automatisés, API externes simulées | Les tests tournent sans clé ni réseau. On peut donc les brancher sur une intégration continue. |
 
 ## Sécurité et conformité (prototype et cible)
 

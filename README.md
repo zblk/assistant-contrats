@@ -13,7 +13,8 @@
 - **Un filtre par niveau de risque** pour n'afficher que les clauses qui comptent.
 - **Des questions, générales ou sur une clause précise**, avec des réponses sourcées : au survol d'une référence, la source s'affiche et s'ouvre sur le site officiel.
 - **Des contrats PDF, Word ou texte**, y compris des contrats-formulaires (tableaux, cases à cocher, pointillés).
-- **Une synthèse exportable** en Excel ou en JSON.
+- **Un export Excel ou JSON en deux parties** : les informations générales du contrat, puis les clauses classées du risque le plus élevé au plus faible.
+- **Un serveur MCP** : les mêmes outils de vérification sont utilisables depuis Claude ou tout assistant compatible MCP.
 
 > Projet personnel de démonstration. Utilisez uniquement des contrats publics ou fictifs. Cet outil aide à l'analyse et ne remplace pas l'avis d'un avocat.
 
@@ -51,6 +52,20 @@ Le contrat est ensuite découpé en passages d'après ses titres : « Article 7 
 
 Depuis une carte de risque, **« Poser une question sur cette clause »** ouvre le chat sur cette clause : elle est toujours transmise à l'IA, en premier. Si une réponse cite une clause masquée par le filtre, son texte complet est lisible dans la bulle, et un bouton l'affiche dans le contrat sans retirer le filtre.
 
+## Utilisable comme serveur MCP
+
+Le projet est aussi un **serveur MCP** (Model Context Protocol), le standard qui relie les assistants IA à des outils. Une fois branché à Claude Desktop, on peut demander par exemple « analyse ce contrat du point de vue du client » : Claude lit le contrat, vérifie chaque article sur Légifrance et cherche la jurisprudence lui-même, avec les mêmes garde-fous que l'application.
+
+| Outil | Rôle |
+|---|---|
+| `lire_contrat` | Lit un PDF (formulaires compris), un DOCX ou un TXT et le découpe en passages [C1], [C2]… |
+| `verifier_citation` | Vérifie qu'une citation figure bien dans le contrat. |
+| `verifier_article` | Vérifie sur Légifrance qu'un article existe et est en vigueur ; renvoie son texte et son lien. |
+| `chercher_jurisprudence` | Cherche des décisions de la Cour de cassation sur Judilibre, avec résumé et lien. |
+| `analyser_contrat` | Analyse des risques complète (Client, Prestataire ou Neutre), au format de l'export JSON. |
+
+Branchement à Claude Desktop : voir [INSTALLATION.md](INSTALLATION.md#serveur-mcp-claude-desktop).
+
 ## Stack technique
 
 | Brique | Choix |
@@ -60,7 +75,8 @@ Depuis une carte de risque, **« Poser une question sur cette clause »** ouvre 
 | Sources juridiques | API officielles Légifrance et Judilibre (PISTE, OAuth) |
 | Lecture des documents | pdfplumber (lecture par position : tableaux, cases, pointillés), python-docx |
 | Recherche dans le contrat | BM25, sans base vectorielle |
-| Qualité | 19 tests automatisés, API externes simulées, sans clé ni réseau |
+| Intégration aux assistants IA | Serveur MCP (SDK Python officiel), transport stdio ou HTTP |
+| Qualité | 24 tests automatisés, API externes simulées, sans clé ni réseau |
 
 Les choix et leurs raisons sont détaillés dans [ARCHITECTURE.md](ARCHITECTURE.md).
 
