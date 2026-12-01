@@ -239,8 +239,11 @@ def render_answer(text: str, sources: list[dict], hidden: set | None = None,
             body = f"<span class='cite-txt'>{html.escape(full[:280])}{'…' if len(full) > 280 else ''}</span>"
             link = (f"<a href='{html.escape(src.get('url') or '#')}' target='_blank' "
                     f"rel='noopener noreferrer'>{link_label}</a>")
-        return (f"<span class='cite' tabindex='0'>[{src['id']}]<span class='cite-pop'>"
-                f"<b>{html.escape(src['label'])}</b><span class='cite-kind'>{kind}</span>{body}{link}</span></span>")
+        bubble = (f"<span class='cite' tabindex='0'>[{src['id']}]<span class='cite-pop'>"
+                  f"<b>{html.escape(src['label'])}</b><span class='cite-kind'>{kind}</span>{body}{link}</span></span>")
+        # La bulle doit tenir sur une seule ligne du texte Markdown : une ligne vide (fréquente entre deux
+        # alinéas d'une clause) couperait la balise et ferait apparaître son contenu dans la réponse.
+        return re.sub(r"\s*\n\s*", "<br>", bubble)
 
     return re.sub(r"\[([CLJ]\d{1,3})\]", cite, out)
 
